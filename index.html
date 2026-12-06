@@ -44,7 +44,7 @@ li:last-child{border:0}
 li input{width:22px;height:22px;accent-color:var(--accent);flex:none;pointer-events:none}
 li.done span{color:var(--mute);text-decoration:line-through}
 li.next span{font-weight:700}
-input[type=text],input[type=url],input[type=number],input[type=time],select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+input[type=text],input[type=url],input[type=number],input[type=time],textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 summary{font-weight:700;cursor:pointer}
 .crs{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -68,6 +68,11 @@ summary{font-weight:700;cursor:pointer}
 .tab{display:none}.tab.on{display:block}
 .toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.show{opacity:1}
+textarea{resize:vertical;min-height:110px;direction:ltr;text-align:left}
+.zone{min-height:54px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin:10px 0}
+.zone.ok{border-color:var(--accent)}.zone.bad{border-color:var(--danger)}
+.w{padding:8px 12px;background:var(--soft);color:var(--ink)}
+.report{margin-top:10px;font-weight:700}
 </style>
 </head>
 <body>
@@ -103,6 +108,14 @@ summary{font-weight:700;cursor:pointer}
       <input type="text" id="nMean" placeholder="المعنى بالعربية (اختياري)">
       <button id="saveNote" class="full">حفظ في الدفتر ✓</button>
     </div>
+    <div class="card">
+      <details><summary>⚡ استيراد ذكي (لصق جماعي)</summary>
+        <p class="sub" style="margin:10px 0">الصق عدة أسطر بهذا القالب، سطر لكل عنصر:<br><span dir="ltr">نوع | النمط | مثال | المعنى</span></p>
+        <textarea id="pasteBox" placeholder="قاعدة | I used to + verb | I used to play football | كنت أفعل شيئاً في الماضي&#10;كلمة | Improve | I want to improve my English | يحسّن&#10;خطأ | I am agree | I agree | لا نضع am قبل agree"></textarea>
+        <div class="row"><button id="impBtn">استيراد وتنظيم</button><button class="ghost" id="copyPrompt">نسخ تعليمات للذكاء الاصطناعي</button></div>
+        <p class="report" id="impReport" role="status"></p>
+      </details>
+    </div>
     <div class="row" style="margin:0 0 10px">
       <input type="text" id="nSearch" placeholder="🔍 ابحث في دفترك" style="margin:0;flex:2">
       <button class="ghost small" id="toggleTest" style="flex:1">👁 اختبر ذاكرتي</button>
@@ -111,6 +124,11 @@ summary{font-weight:700;cursor:pointer}
       <button class="chip on" data-f="الكل">الكل</button><button class="chip" data-f="قاعدة">القواعد</button><button class="chip" data-f="كلمة">الكلمات</button><button class="chip" data-f="خطأ">أخطائي</button>
     </div>
     <div class="card" id="notesBox"><div id="notesList"></div></div>
+    <button class="ghost full" id="moreBtn" hidden>عرض المزيد</button>
+  </section>
+
+  <section class="tab" id="tab-train">
+    <div class="card" id="trainBox"></div>
   </section>
 
   <section class="tab" id="tab-settings">
@@ -141,6 +159,7 @@ summary{font-weight:700;cursor:pointer}
 <nav class="nav" aria-label="التنقل الرئيسي">
   <button class="on" data-tab="study"><b>📚</b><span>الدراسة</span></button>
   <button data-tab="notes"><b>🧠</b><span>دفتر النسيان</span></button>
+  <button data-tab="train"><b>🎯</b><span>تدرّب</span></button>
   <button data-tab="settings"><b>⚙️</b><span>التنبيهات</span></button>
 </nav>
 
@@ -169,7 +188,7 @@ applyTheme();
 document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.theme = b.dataset.th; save(); applyTheme(); toast('تم تغيير المظهر'); });
 
 /* التنقل */
-const titles = { study: 'دراستي', notes: 'دفتر القواعد', settings: 'التنبيهات والضبط' };
+const titles = { study: 'دراستي', notes: 'دفتر القواعد', train: 'تدرّب على الجمل', settings: 'التنبيهات والضبط' };
 function switchTab(n) {
   document.querySelectorAll('.tab,.nav button').forEach(x => x.classList.remove('on'));
   $('tab-' + n).classList.add('on');
@@ -177,6 +196,7 @@ function switchTab(n) {
   $('pageTitle').textContent = titles[n];
   window.scrollTo(0, 0);
   if (n === 'notes') renderNotes();
+  if (n === 'train') (tq && S.notes.some(x => x.id === tq.id)) ? renderTrain() : nextQ();
 }
 document.querySelectorAll('.nav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -270,19 +290,20 @@ $('add').onclick = () => {
 };
 
 /* دفتر القواعد */
-let nf = 'الكل', test = false;
+let nf = 'الكل', test = false, lim = 20;
 $('saveNote').onclick = () => {
   const pat = $('nPat').value.trim();
   if (!pat) { $('nPat').focus(); return; }
+  if (S.notes.some(n => norm(n.pat) === norm(pat))) { toast('موجودة مسبقاً في دفترك'); return; }
   S.notes.unshift({ id: 'n' + Date.now(), at: Date.now(), type: $('nType').value, pat, ex: $('nEx').value.trim(), mean: $('nMean').value.trim() });
   $('nPat').value = $('nEx').value = $('nMean').value = '';
   save(); renderNotes(); render(); toast('تم الحفظ ✓');
 };
 document.querySelectorAll('#nFilter .chip').forEach(ch => ch.onclick = () => {
   document.querySelectorAll('#nFilter .chip').forEach(x => x.classList.remove('on'));
-  ch.classList.add('on'); nf = ch.dataset.f; renderNotes();
+  ch.classList.add('on'); nf = ch.dataset.f; lim = 20; renderNotes();
 });
-$('nSearch').oninput = renderNotes;
+$('nSearch').oninput = () => { lim = 20; renderNotes(); };
 $('toggleTest').onclick = () => {
   test = !test; $('notesBox').classList.toggle('blur', test);
   $('toggleTest').textContent = test ? '👁 إظهار الإجابات' : '👁 اختبر ذاكرتي';
@@ -291,12 +312,83 @@ $('toggleTest').onclick = () => {
 function renderNotes() {
   const q = $('nSearch').value.trim().toLowerCase();
   const list = S.notes.filter(n => (nf === 'الكل' || n.type === nf) && (!q || (n.pat + ' ' + n.ex + ' ' + n.mean).toLowerCase().includes(q)));
-  $('notesList').innerHTML = list.length ? list.map(n => `<div class="note-item" data-p="${n.id}">
+  const shown = list.slice(0, lim);
+  $('notesList').innerHTML = shown.length ? `<div class="sub" style="margin-bottom:6px">${list.length} عنصر</div>` + shown.map(n => `<div class="note-item" data-p="${n.id}">
     <div class="note-head"><span class="tag">${esc(n.type)}</span><button class="small danger" data-nd="${n.id}">حذف</button></div>
     <div class="pat ltr">${esc(n.pat)}</div>${n.ex ? `<div class="ex ltr">${esc(n.ex)}</div>` : ''}${n.mean ? `<div class="sub mean">${esc(n.mean)}</div>` : ''}</div>`).join('')
     : '<div class="empty">لا توجد ملاحظات مطابقة.</div>';
+  $('moreBtn').hidden = list.length <= lim;
+  $('moreBtn').textContent = `عرض المزيد (${list.length - lim} متبقية)`;
   document.querySelectorAll('.note-item').forEach(el => el.onclick = () => el.classList.toggle('peek'));
   document.querySelectorAll('[data-nd]').forEach(b => b.onclick = e => { e.stopPropagation(); confirmTap(b, () => { S.notes = S.notes.filter(x => x.id !== b.dataset.nd); save(); renderNotes(); render(); }); });
+}
+$('moreBtn').onclick = () => { lim += 20; renderNotes(); };
+
+/* الاستيراد الذكي ومنع التكرار */
+function norm(s) { return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}\s+]/gu, '').replace(/\s+/g, ' ').trim(); }
+const TYPES = { 'قاعدة': 'قاعدة', 'كلمة': 'كلمة', 'خطأ': 'خطأ', 'خطا': 'خطأ', rule: 'قاعدة', word: 'كلمة', mistake: 'خطأ', error: 'خطأ' };
+function parseLine(line) {
+  line = line.trim().replace(/^(?:[-*•]|\d+[.)])\s*/, '');
+  if (!line) return null;
+  const p = line.split('|').map(x => x.trim());
+  let type = 'كلمة';
+  const t = p[0].replace(/[\[\]()]/g, '').trim().toLowerCase();
+  if (TYPES[t] && p.length > 1) { type = TYPES[t]; p.shift(); }
+  if (!p[0]) return 'bad';
+  return { type, pat: p[0], ex: p[1] || '', mean: p.slice(2).join(' | ') };
+}
+$('impBtn').onclick = () => {
+  const seen = new Set(S.notes.map(n => norm(n.pat))), fresh = [], now = Date.now();
+  let dup = 0, bad = 0;
+  $('pasteBox').value.split('\n').forEach((l, i) => {
+    const r = parseLine(l);
+    if (r === null) return;
+    const k = r === 'bad' ? '' : norm(r.pat);
+    if (!k) { bad++; return; }
+    if (seen.has(k)) { dup++; return; }
+    seen.add(k); fresh.push(Object.assign({ id: 'n' + now + '_' + i, at: now }, r));
+  });
+  S.notes = fresh.concat(S.notes); lim = 20;
+  if (fresh.length) save();
+  if (!bad) $('pasteBox').value = '';
+  $('impReport').textContent = `تمت إضافة ${fresh.length} عنصر جديد` + (dup ? `، وتجاهل ${dup} مكررة` : '') + (bad ? `، و${bad} سطر غير مفهوم (راجع القالب)` : '') + '.';
+  renderNotes(); render();
+};
+const PROMPT = 'لخّص لي أهم القواعد والكلمات والأخطاء الشائعة في هذا الدرس. أعطني كل عنصر في سطر واحد فقط بهذا القالب بالضبط ودون أي شرح إضافي:\nنوع | النمط أو الكلمة بالإنجليزية | مثال واحد بالإنجليزية | المعنى بالعربية\nحيث النوع واحد من: قاعدة أو كلمة أو خطأ.';
+$('copyPrompt').onclick = async () => {
+  try { await navigator.clipboard.writeText(PROMPT); toast('تم النسخ، الصقه في أي مساعد ذكي'); }
+  catch (e) { $('pasteBox').value = PROMPT; toast('انسخ النص من الخانة'); }
+};
+
+/* التدريب: رتّب كلمات الجملة */
+let tq = null, tAns = [], tBank = [], tState = null, tScore = { ok: 0, n: 0 };
+const tPool = () => S.notes.filter(n => n.ex && /[A-Za-z]/.test(n.ex) && n.ex.trim().split(/\s+/).length >= 3);
+function nextQ() {
+  const p = tPool();
+  if (!p.length) { tq = null; return renderTrain(); }
+  let n; do { n = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && tq && n.id === tq.id);
+  tq = n;
+  const w = n.ex.trim().split(/\s+/).map((x, i) => ({ w: x, i }));
+  let b = w.slice(), tries = 0;
+  do { b.sort(() => Math.random() - .5); tries++; } while (tries < 10 && b.every((x, i) => x.i === i));
+  tBank = b; tAns = []; tState = null; renderTrain();
+}
+function renderTrain() {
+  const box = $('trainBox');
+  if (!tq) { box.innerHTML = '<div class="empty">أضف قواعد أو كلمات <b>مع مثال من 3 كلمات فأكثر</b> في دفترك، ثم عد هنا لتتدرب على ترتيب جملها.</div>'; return; }
+  const chip = (x, a, i) => `<button class="w" data-${a}="${i}" ${tState ? 'disabled' : ''}>${esc(x.w)}</button>`;
+  box.innerHTML = `<span class="tag">${esc(tq.type)} · ${esc(tq.pat)}</span>
+    <h2>رتّب الجملة</h2><div class="sub">${tq.mean ? 'المعنى: ' + esc(tq.mean) : 'اضغط الكلمات بالترتيب الصحيح'}</div>
+    <div class="zone ${tState || ''}">${tAns.map((x, i) => chip(x, 'a', i)).join('') || '<span class="sub">اضغط الكلمات هنا بالترتيب…</span>'}</div>
+    <div class="zone" style="border-style:solid">${tBank.map((x, i) => chip(x, 'b', i)).join('')}</div>
+    ${tState ? `<p class="report">${tState === 'ok' ? '✓ صحيح!' : 'الصحيح: <span dir="ltr">' + esc(tq.ex) + '</span>'}</p>` : ''}
+    <div class="row">${tState ? '<button id="tNext">التالي ←</button>' : `<button id="tCheck" ${tBank.length ? 'disabled' : ''}>تحقق</button><button class="ghost" id="tSkip">تخطي</button>`}</div>
+    <p class="sub" style="margin-top:10px">نتيجتك هذه الجلسة: ${tScore.ok} من ${tScore.n}</p>`;
+  document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { tAns.push(tBank.splice(+b.dataset.b, 1)[0]); renderTrain(); });
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { tBank.push(tAns.splice(+b.dataset.a, 1)[0]); renderTrain(); });
+  if ($('tCheck')) $('tCheck').onclick = () => { tState = norm(tAns.map(x => x.w).join(' ')) === norm(tq.ex) ? 'ok' : 'bad'; tScore.n++; if (tState === 'ok') tScore.ok++; renderTrain(); };
+  if ($('tSkip')) $('tSkip').onclick = nextQ;
+  if ($('tNext')) $('tNext').onclick = nextQ;
 }
 
 /* التذكير */
