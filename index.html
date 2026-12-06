@@ -3,151 +3,367 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F7A6B">
 <title>دراستي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EDF2F0;--card:#fff;--ink:#12302E;--mute:#5E7471;--line:#D5E0DD;--accent:#1F7A6B;--on:#fff;--gold:#D99A12;--soft:#DCEBE7;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D1B;--card:#182927;--ink:#E4F0ED;--mute:#8FA8A4;--line:#27403C;--accent:#46B8A5;--on:#0F1D1B;--gold:#F0B842;--soft:#1F3532}}
-:root[data-theme="dark"]{--bg:#0F1D1B;--card:#182927;--ink:#E4F0ED;--mute:#8FA8A4;--line:#27403C;--accent:#46B8A5;--on:#0F1D1B;--gold:#F0B842;--soft:#1F3532}
+:root{--bg:#EDF2F0;--card:#fff;--ink:#12302E;--mute:#5E7471;--line:#D5E0DD;--accent:#1F7A6B;--on:#fff;--gold:#D99A12;--soft:#DCEBE7;--danger:#C93B3B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D1B;--card:#182927;--ink:#E4F0ED;--mute:#8FA8A4;--line:#27403C;--accent:#46B8A5;--on:#0F1D1B;--gold:#F0B842;--soft:#1F3532;--danger:#F06A6A}}
+:root[data-theme="dark"]{--bg:#0F1D1B;--card:#182927;--ink:#E4F0ED;--mute:#8FA8A4;--line:#27403C;--accent:#46B8A5;--on:#0F1D1B;--gold:#F0B842;--soft:#1F3532;--danger:#F06A6A}
 *{box-sizing:border-box;margin:0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;min-height:100vh}
-main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+body{background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+main{max-width:520px;margin:0 auto;padding:18px 16px 24px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-h1{font-size:26px;font-weight:800}
-.streak{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;color:var(--gold)}
+h1{font-size:25px;font-weight:800}
+h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.streak{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700;color:var(--gold);font-size:15px}
 .week{display:flex;gap:6px;margin-bottom:16px}
 .day{flex:1;text-align:center;font-size:12px;color:var(--mute)}
 .day i{display:block;height:28px;border-radius:8px;background:var(--soft);margin-bottom:3px}
 .day.on i{background:var(--accent)}
 .day.today{color:var(--ink);font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.rev-card{border-inline-start:4px solid var(--gold)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:6px;background:var(--soft);color:var(--accent);margin-bottom:6px}
 .sub{color:var(--mute);font-size:14px}
 .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin:12px 0 4px}
 .bar b{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .3s}
-button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:var(--accent);color:var(--on);text-decoration:none;display:inline-block;text-align:center}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:700;background:var(--accent);color:var(--on);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.ghost,.btn.ghost{background:var(--soft);color:var(--ink)}
-button.small{padding:6px 10px;font-size:13px}
+button.small{padding:6px 10px;font-size:13px;border-radius:9px}
+button.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.full{width:100%}
 .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.row>*{flex:1}
-ul{list-style:none;padding:0;max-height:320px;overflow-y:auto;margin-top:8px}
+.row>*{flex:1;min-width:120px}
+ul{list-style:none;padding:0;max-height:300px;overflow-y:auto;margin-top:8px}
 li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 li:last-child{border:0}
-li input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+li input{width:22px;height:22px;accent-color:var(--accent);flex:none;pointer-events:none}
 li.done span{color:var(--mute);text-decoration:line-through}
 li.next span{font-weight:700}
-input[type=text],input[type=url],input[type=number]{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+input[type=text],input[type=url],input[type=number],input[type=time],select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-details summary{font-weight:700;cursor:pointer;padding:2px 0}
+summary{font-weight:700;cursor:pointer}
 .crs{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .crs:last-child{border:0}
-.empty{text-align:center;padding:24px 8px;color:var(--mute)}
+.empty{text-align:center;padding:22px 8px;color:var(--mute)}
+.chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.chip{padding:6px 12px;border-radius:999px;font-size:13px;background:var(--card);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.note-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.note-item:last-child{border:0}
+.note-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.pat{font-weight:800;font-size:16px;background:var(--soft);padding:6px 10px;border-radius:8px;margin:4px 0}
+.ex{font-size:14px;color:var(--mute);padding:4px 6px;transition:filter .2s}
+.ltr{direction:ltr;text-align:left}
+.blur .ex,.blur .mean{filter:blur(6px);user-select:none}
+.blur .note-item.peek .ex,.blur .note-item.peek .mean{filter:none}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:50}
+.nav button{flex:1;background:transparent;color:var(--mute);flex-direction:column;gap:2px;padding:6px 4px;font-size:12px}
+.nav button b{font-size:18px;line-height:1}
+.nav button.on{color:var(--accent);background:var(--soft)}
+.tab{display:none}.tab.on{display:block}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
+<div class="toast" id="toast" role="status"></div>
 <main>
-<header><h1>دراستي</h1><div class="streak" id="streak">0 يوم</div></header>
-<div class="week" id="week"></div>
-<div id="active"></div>
-<div class="card">
-  <details id="addbox"><summary>＋ إضافة كورس</summary>
-    <div style="margin-top:12px">
-      <input type="text" id="cn" placeholder="اسم الكورس">
-      <input type="url" id="cu" placeholder="رابط قائمة التشغيل (اختياري)" dir="ltr">
-      <input type="number" id="ct" placeholder="عدد الدروس" min="1" max="500" inputmode="numeric">
-      <button id="add" style="width:100%">أضف الكورس</button>
-    </div>
-  </details>
-</div>
-<div class="card" id="others" hidden><h2>كورساتي</h2><div id="clist"></div></div>
-</main>
-<script>
-const KEY='english-study-v1';
-let S={courses:[],active:null,days:{}};
-try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const $=id=>document.getElementById(id);
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const key=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const todayK=()=>key(new Date());
-const cur=()=>S.courses.find(c=>c.id===S.active);
+  <header><h1 id="pageTitle">دراستي</h1><div class="streak" id="streak">🔥 0 يوم</div></header>
 
-function streak(){
-  let n=0,d=new Date();
-  if(!S.days[key(d)])d.setDate(d.getDate()-1);
-  while(S.days[key(d)]>0){n++;d.setDate(d.getDate()-1)}
+  <section class="tab on" id="tab-study">
+    <div class="week" id="week"></div>
+    <div id="backupWarn"></div>
+    <div id="review"></div>
+    <div id="active"></div>
+    <div class="card">
+      <details id="addbox"><summary>＋ إضافة كورس جديد</summary>
+        <div style="margin-top:12px">
+          <input type="text" id="cn" placeholder="اسم الكورس">
+          <input type="url" id="cu" placeholder="رابط قائمة التشغيل (اختياري)" dir="ltr">
+          <input type="number" id="ct" placeholder="عدد الدروس" min="1" max="500" inputmode="numeric">
+          <button id="add" class="full">حفظ الكورس</button>
+        </div>
+      </details>
+    </div>
+    <div class="card" id="others" hidden><h2>كورساتي</h2><div id="clist"></div></div>
+  </section>
+
+  <section class="tab" id="tab-notes">
+    <div class="card">
+      <h2>تدوين قاعدة أو كلمة</h2>
+      <p class="sub" style="margin-bottom:10px">اكتب النمط باختصار مع مثال واحد فقط.</p>
+      <select id="nType"><option value="قاعدة">📐 قاعدة / نمط جملة</option><option value="كلمة">💬 كلمة أو عبارة</option><option value="خطأ">⚠️ خطأ أقع فيه</option></select>
+      <input type="text" id="nPat" placeholder="النمط أو الكلمة (I used to + verb)" dir="auto">
+      <input type="text" id="nEx" placeholder="مثال واحد (I used to play football)" dir="auto">
+      <input type="text" id="nMean" placeholder="المعنى بالعربية (اختياري)">
+      <button id="saveNote" class="full">حفظ في الدفتر ✓</button>
+    </div>
+    <div class="row" style="margin:0 0 10px">
+      <input type="text" id="nSearch" placeholder="🔍 ابحث في دفترك" style="margin:0;flex:2">
+      <button class="ghost small" id="toggleTest" style="flex:1">👁 اختبر ذاكرتي</button>
+    </div>
+    <div class="chips" id="nFilter">
+      <button class="chip on" data-f="الكل">الكل</button><button class="chip" data-f="قاعدة">القواعد</button><button class="chip" data-f="كلمة">الكلمات</button><button class="chip" data-f="خطأ">أخطائي</button>
+    </div>
+    <div class="card" id="notesBox"><div id="notesList"></div></div>
+  </section>
+
+  <section class="tab" id="tab-settings">
+    <div class="card">
+      <h2>⏰ التذكير اليومي</h2>
+      <p class="sub" style="margin-bottom:12px">اختر الساعة، ثم أضف التذكير إلى تقويم هاتفك. هذا هو الحل المضمون لأنه يرن حتى والتطبيق مغلق.</p>
+      <input type="time" id="remTime" value="20:00">
+      <div class="row">
+        <button id="addCalBtn">📅 أضف لتقويم الهاتف</button>
+        <button class="ghost" id="notifBtn">🔔 إشعار أثناء فتح التطبيق</button>
+      </div>
+      <p class="sub" id="remStatus" role="status" style="margin-top:10px;font-size:13px"></p>
+    </div>
+    <div class="card">
+      <h2>🎨 المظهر</h2>
+      <div class="row"><button class="ghost small" data-th="auto">تلقائي</button><button class="ghost small" data-th="light">نهاري ☀️</button><button class="ghost small" data-th="dark">ليلي 🌙</button></div>
+    </div>
+    <div class="card">
+      <h2>💾 النسخة الاحتياطية</h2>
+      <p class="sub" style="margin-bottom:10px">بياناتك محفوظة في متصفحك فقط، فخذ نسخة مرة في الأسبوع.</p>
+      <div class="row"><button class="ghost" id="exportBtn">⬇️ تحميل نسخة</button><button class="ghost" id="importBtn">⬆️ استرجاع نسخة</button></div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <p class="sub" id="persistMsg" style="margin-top:10px;font-size:13px"></p>
+    </div>
+  </section>
+</main>
+
+<nav class="nav" aria-label="التنقل الرئيسي">
+  <button class="on" data-tab="study"><b>📚</b><span>الدراسة</span></button>
+  <button data-tab="notes"><b>🧠</b><span>دفتر النسيان</span></button>
+  <button data-tab="settings"><b>⚙️</b><span>التنبيهات</span></button>
+</nav>
+
+<script>
+const KEY = 'english-study-v2';
+const DEF = { courses: [], active: null, legacy: {}, notes: [], theme: 'auto', remTime: '20:00', lastBackup: 0 };
+let S = Object.assign({}, DEF);
+try {
+  const r = localStorage.getItem(KEY) || localStorage.getItem('english-study-v1');
+  if (r) S = Object.assign({}, DEF, JSON.parse(r));
+  if (S.days) { S.legacy = Object.assign({}, S.days, S.legacy); delete S.days; } // ترحيل بيانات قديمة
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const key = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const todayK = () => key(new Date());
+const cur = () => S.courses.find(c => c.id === S.active);
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200); }
+// أول ضغطة تطلب التأكيد، والثانية تنفّذ
+function confirmTap(b, fn) { if (b.dataset.c) return fn(); b.dataset.c = 1; const o = b.textContent; b.textContent = 'تأكيد؟'; setTimeout(() => { delete b.dataset.c; b.textContent = o; }, 3000); }
+
+/* المظهر */
+const applyTheme = () => S.theme === 'auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', S.theme);
+applyTheme();
+document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.theme = b.dataset.th; save(); applyTheme(); toast('تم تغيير المظهر'); });
+
+/* التنقل */
+const titles = { study: 'دراستي', notes: 'دفتر القواعد', settings: 'التنبيهات والضبط' };
+function switchTab(n) {
+  document.querySelectorAll('.tab,.nav button').forEach(x => x.classList.remove('on'));
+  $('tab-' + n).classList.add('on');
+  document.querySelector(`.nav button[data-tab="${n}"]`).classList.add('on');
+  $('pageTitle').textContent = titles[n];
+  window.scrollTo(0, 0);
+  if (n === 'notes') renderNotes();
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+/* التقدم: كل درس يحفظ تاريخ إنجازه، فإلغاء درس قديم لا يمس اليوم */
+const isDone = v => !!v;
+function dayCount(k) {
+  let n = S.legacy[k] > 0 ? 1 : 0;
+  for (const c of S.courses) for (const v of c.done) if (v === k) n++;
   return n;
 }
-function mark(c,i){
-  const t=todayK();
-  c.done[i]=!c.done[i];
-  S.days[t]=Math.max(0,(S.days[t]||0)+(c.done[i]?1:-1));
-  save();render();
+function streak() {
+  let n = 0, d = new Date();
+  if (!dayCount(key(d))) d.setDate(d.getDate() - 1);
+  while (dayCount(key(d)) > 0) { n++; d.setDate(d.getDate() - 1); }
+  return n;
 }
-function render(){
-  $('streak').textContent='🔥 '+streak()+' يوم';
-  const names=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
-  let w='';
-  for(let k=6;k>=0;k--){
-    const d=new Date();d.setDate(d.getDate()-k);
-    w+=`<div class="day ${S.days[key(d)]>0?'on':''} ${k==0?'today':''}"><i></i>${names[d.getDay()]}</div>`;
-  }
-  $('week').innerHTML=w;
+function mark(c, i) {
+  c.done[i] = isDone(c.done[i]) ? null : todayK();
+  save(); render();
+  if (c.done[i]) toast('أحسنت! تم تسجيل إنجاز اليوم ✓');
+}
 
-  const c=cur(),box=$('active');
-  if(!c){
-    box.innerHTML='<div class="card empty">لا يوجد كورس بعد.<br>أضف أول كورس من الأسفل لتبدأ.</div>';
-  }else{
-    const n=c.done.filter(Boolean).length,total=c.done.length;
-    const next=c.done.indexOf(false);
-    box.innerHTML=`<div class="card">
-      <h2>${esc(c.name)}</h2>
+/* مراجعة الأمس */
+function renderReview() {
+  const box = $('review');
+  if (!S.notes.length) { box.innerHTML = ''; return; }
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  let list = S.notes.filter(n => n.at && key(n.at) === key(y)).slice(0, 3), label = 'ما سجلته أمس';
+  if (!list.length) {
+    const older = S.notes.filter(n => !n.at || key(n.at) !== todayK());
+    if (!older.length) { box.innerHTML = ''; return; }
+    list = [older[Math.floor(Date.now() / 864e5) % older.length]]; label = 'مراجعة من دفترك';
+  }
+  box.innerHTML = `<div class="card rev-card"><span class="tag">🧠 راجع قبل أن تبدأ · ${label}</span>` +
+    list.map(n => `<div class="pat ltr">${esc(n.pat)}</div>${n.ex ? `<div class="ex ltr">${esc(n.ex)}</div>` : ''}${n.mean ? `<div class="sub">${esc(n.mean)}</div>` : ''}`).join('') + '</div>';
+}
+function renderBackupWarn() {
+  const has = S.notes.length || S.courses.length;
+  $('backupWarn').innerHTML = has && Date.now() - S.lastBackup > 7 * 864e5
+    ? `<div class="card"><b>💾 لم تأخذ نسخة احتياطية منذ أسبوع</b><div class="row"><button class="ghost small" id="bkNow">حمّل نسخة الآن</button></div></div>` : '';
+  const b = $('bkNow'); if (b) b.onclick = doExport;
+}
+
+function render() {
+  $('streak').textContent = '🔥 ' + streak() + ' يوم';
+  const names = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+  let w = '';
+  for (let k = 6; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); w += `<div class="day ${dayCount(key(d)) > 0 ? 'on' : ''} ${k == 0 ? 'today' : ''}"><i></i>${names[d.getDay()]}</div>`; }
+  $('week').innerHTML = w;
+  renderBackupWarn(); renderReview();
+
+  const c = cur(), box = $('active');
+  if (!c) box.innerHTML = '<div class="card empty">لا يوجد كورس نشط بعد.<br>أضف أول كورس من الأسفل.</div>';
+  else {
+    const n = c.done.filter(isDone).length, total = c.done.length, next = c.done.findIndex(v => !isDone(v));
+    box.innerHTML = `<div class="card"><h2>${esc(c.name)}</h2>
       <div class="sub">${n} من ${total} درس</div>
-      <div class="bar"><b style="width:${total?n/total*100:0}%"></b></div>
-      <div class="sub">${next<0?'أنهيت الكورس، مبارك! 🎉':'الدرس التالي: '+(next+1)}</div>
-      <div class="row">
-        ${next>=0?`<button id="fin">أنهيت الدرس ${next+1} ✓</button>`:''}
-        ${c.url?`<a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">فتح الفيديو</a>`:''}
-      </div>
-      <details style="margin-top:14px"><summary>كل الدروس</summary><ul id="ls"></ul></details>
-    </div>`;
-    const ls=$('ls');
-    c.done.forEach((d,i)=>{
-      const li=document.createElement('li');
-      li.className=(d?'done ':'')+(i===next?'next':'');
-      li.innerHTML=`<input type="checkbox" ${d?'checked':''} aria-label="الدرس ${i+1}"><span>الدرس ${i+1}</span>`;
-      li.onclick=e=>{if(e.target.tagName!=='INPUT')e.preventDefault();mark(c,i)};
-      li.querySelector('input').onchange=()=>mark(c,i);
-      ls.appendChild(li);
+      <div class="bar"><b style="width:${total ? n / total * 100 : 0}%"></b></div>
+      <div class="sub">${next < 0 ? 'أنهيت الكورس بالكامل، مبارك! 🎉' : 'الدرس التالي: ' + (next + 1)}</div>
+      <div class="row">${next >= 0 ? `<button id="fin">أنهيت الدرس ${next + 1} ✓</button>` : ''}${c.url ? `<a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener">فتح الفيديو</a>` : ''}</div>
+      <div class="row"><button class="ghost small" id="quickNote">＋ سجّل قاعدة أو كلمة من هذا الدرس</button></div>
+      <details style="margin-top:14px"><summary>قائمة كل الدروس</summary><ul id="ls"></ul></details></div>`;
+    c.done.forEach((v, i) => {
+      const li = document.createElement('li');
+      li.className = (isDone(v) ? 'done ' : '') + (i === next ? 'next' : '');
+      li.innerHTML = `<input type="checkbox" tabindex="-1" ${isDone(v) ? 'checked' : ''}><span>الدرس ${i + 1}</span>`;
+      li.onclick = () => mark(c, i);
+      $('ls').appendChild(li);
     });
-    const f=$('fin');if(f)f.onclick=()=>mark(c,next);
+    if ($('fin')) $('fin').onclick = () => mark(c, next);
+    $('quickNote').onclick = () => { switchTab('notes'); $('nPat').focus(); };
   }
-
-  const others=S.courses;
-  $('others').hidden=others.length<1;
-  $('clist').innerHTML=others.map(x=>{
-    const n=x.done.filter(Boolean).length;
-    return `<div class="crs"><div><b>${esc(x.name)}</b><div class="sub">${n}/${x.done.length}${x.id===S.active?' · الحالي':''}</div></div>
-    <div>${x.id!==S.active?`<button class="small ghost" data-s="${x.id}">اختيار</button> `:''}<button class="small ghost" data-d="${x.id}" aria-label="حذف">🗑</button></div></div>`;
-  }).join('');
-  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.active=b.dataset.s;save();render()});
-  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
-    if(b.dataset.c){S.courses=S.courses.filter(x=>x.id!==b.dataset.d);if(S.active===b.dataset.d)S.active=S.courses[0]?.id||null;save();render();return}
-    b.dataset.c=1;b.textContent='تأكيد الحذف';
-  });
+  $('others').hidden = !S.courses.length;
+  $('clist').innerHTML = S.courses.map(x => `<div class="crs"><div><b>${esc(x.name)}</b><div class="sub">${x.done.filter(isDone).length}/${x.done.length}${x.id === S.active ? ' · الحالي' : ''}</div></div>
+    <div>${x.id !== S.active ? `<button class="small ghost" data-s="${x.id}">اختيار</button> ` : ''}<button class="small danger" data-d="${x.id}">🗑</button></div></div>`).join('');
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.active = b.dataset.s; save(); render(); });
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => confirmTap(b, () => {
+    S.courses = S.courses.filter(x => x.id !== b.dataset.d);
+    if (S.active === b.dataset.d) S.active = S.courses[0]?.id || null;
+    save(); render();
+  }));
 }
-$('add').onclick=()=>{
-  const name=$('cn').value.trim(),total=parseInt($('ct').value,10);
-  if(!name||!(total>0)){$('cn').focus();return}
-  const id='c'+Date.now();
-  S.courses.push({id,name,url:$('cu').value.trim(),done:Array(Math.min(total,500)).fill(false)});
-  if(!S.active)S.active=id;
-  $('cn').value=$('cu').value=$('ct').value='';
-  $('addbox').open=false;
-  save();render();
+$('add').onclick = () => {
+  const name = $('cn').value.trim(), total = parseInt($('ct').value, 10);
+  if (!name || !(total > 0)) { $('cn').focus(); return; }
+  const id = 'c' + Date.now();
+  S.courses.push({ id, name, url: $('cu').value.trim(), done: Array(Math.min(total, 500)).fill(null) });
+  S.active = id;
+  $('cn').value = $('cu').value = $('ct').value = ''; $('addbox').open = false;
+  save(); render(); toast('تمت إضافة الكورس');
 };
+
+/* دفتر القواعد */
+let nf = 'الكل', test = false;
+$('saveNote').onclick = () => {
+  const pat = $('nPat').value.trim();
+  if (!pat) { $('nPat').focus(); return; }
+  S.notes.unshift({ id: 'n' + Date.now(), at: Date.now(), type: $('nType').value, pat, ex: $('nEx').value.trim(), mean: $('nMean').value.trim() });
+  $('nPat').value = $('nEx').value = $('nMean').value = '';
+  save(); renderNotes(); render(); toast('تم الحفظ ✓');
+};
+document.querySelectorAll('#nFilter .chip').forEach(ch => ch.onclick = () => {
+  document.querySelectorAll('#nFilter .chip').forEach(x => x.classList.remove('on'));
+  ch.classList.add('on'); nf = ch.dataset.f; renderNotes();
+});
+$('nSearch').oninput = renderNotes;
+$('toggleTest').onclick = () => {
+  test = !test; $('notesBox').classList.toggle('blur', test);
+  $('toggleTest').textContent = test ? '👁 إظهار الإجابات' : '👁 اختبر ذاكرتي';
+  if (test) toast('اضغط على أي بطاقة لكشف المثال');
+};
+function renderNotes() {
+  const q = $('nSearch').value.trim().toLowerCase();
+  const list = S.notes.filter(n => (nf === 'الكل' || n.type === nf) && (!q || (n.pat + ' ' + n.ex + ' ' + n.mean).toLowerCase().includes(q)));
+  $('notesList').innerHTML = list.length ? list.map(n => `<div class="note-item" data-p="${n.id}">
+    <div class="note-head"><span class="tag">${esc(n.type)}</span><button class="small danger" data-nd="${n.id}">حذف</button></div>
+    <div class="pat ltr">${esc(n.pat)}</div>${n.ex ? `<div class="ex ltr">${esc(n.ex)}</div>` : ''}${n.mean ? `<div class="sub mean">${esc(n.mean)}</div>` : ''}</div>`).join('')
+    : '<div class="empty">لا توجد ملاحظات مطابقة.</div>';
+  document.querySelectorAll('.note-item').forEach(el => el.onclick = () => el.classList.toggle('peek'));
+  document.querySelectorAll('[data-nd]').forEach(b => b.onclick = e => { e.stopPropagation(); confirmTap(b, () => { S.notes = S.notes.filter(x => x.id !== b.dataset.nd); save(); renderNotes(); render(); }); });
+}
+
+/* التذكير */
+$('remTime').value = S.remTime;
+$('remTime').onchange = () => { S.remTime = $('remTime').value || '20:00'; save(); };
+$('addCalBtn').onclick = () => {
+  const [hh, mm] = ($('remTime').value || '20:00').split(':'), n = new Date(), p = v => String(v).padStart(2, '0');
+  const start = `${n.getFullYear()}${p(n.getMonth() + 1)}${p(n.getDate())}T${p(hh)}${p(mm)}00`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dirasati//AR', 'BEGIN:VEVENT', 'UID:dirasati-' + Date.now() + '@dirasati',
+    'DTSTAMP:' + stamp, 'DTSTART:' + start, 'DURATION:PT20M', 'RRULE:FREQ=DAILY',
+    'SUMMARY:📚 وقت دراسة الإنجليزية', 'DESCRIPTION:راجع قاعدة الأمس وأكمل درس اليوم: ' + location.href, 'URL:' + location.href,
+    'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:وقت الدراسة', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'dirasati-reminder.ics'; a.click();
+  $('remStatus').textContent = 'افتح الملف من التنزيلات واحفظه في التقويم. ثم تأكد في Google Calendar أن للحدث تنبيهاً (Notification) عند وقت البدء.';
+};
+async function notify(body) {
+  const reg = await navigator.serviceWorker.ready;
+  return reg.showNotification('دراستي 📚', { body, icon: 'icon-192.png', badge: 'icon-192.png' });
+}
+$('notifBtn').onclick = async () => {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) { $('remStatus').textContent = 'متصفحك لا يدعم هذه الميزة، استخدم التقويم.'; return; }
+  if (await Notification.requestPermission() !== 'granted') { $('remStatus').textContent = 'تم رفض الإذن. استخدم التقويم.'; return; }
+  try { await notify('تم تفعيل التنبيه.'); } catch (e) {}
+  $('remStatus').textContent = '✓ مفعّل، لكنه يعمل فقط ما دام التطبيق مفتوحاً. للتذكير المضمون استخدم التقويم.';
+};
+setInterval(() => {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const n = new Date(), hm = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+  if (hm === S.remTime && !dayCount(todayK()) && sessionStorage.getItem('rem') !== todayK()) {
+    sessionStorage.setItem('rem', todayK()); notify('لم تسجل درس اليوم بعد. راجع قاعدة الأمس!').catch(() => {});
+  }
+}, 30000);
+
+/* النسخ الاحتياطي */
+function doExport() {
+  S.lastBackup = Date.now(); save();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+  a.download = 'dirasati-backup-' + todayK() + '.json'; a.click();
+  toast('تم تحميل النسخة'); renderBackupWarn();
+}
+$('exportBtn').onclick = doExport;
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.courses)) throw 0;
+      S = Object.assign({}, DEF, d);
+      if (S.days) { S.legacy = Object.assign({}, S.days, S.legacy); delete S.days; }
+      if (!Array.isArray(S.notes)) S.notes = [];
+      save(); applyTheme(); $('remTime').value = S.remTime; render(); renderNotes(); toast('تم الاسترجاع ✓');
+    } catch (x) { toast('ملف غير صالح'); }
+  };
+  r.readAsText(f);
+};
+
+/* التثبيت والتخزين الدائم */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().then(ok => { $('persistMsg').textContent = ok ? '✓ التخزين محمي من المسح التلقائي.' : 'التخزين غير محمي بعد. ثبّت التطبيق على الشاشة الرئيسية، وخذ نسخة احتياطية.'; });
+}
 render();
 </script>
 </body>
